@@ -935,7 +935,7 @@
         .soon-title { color: var(--accent-alt, #ffd27a); font-size: 1.25rem; line-height: 1.25; }
         .soon-sub { color: var(--muted); font-size: .92rem; line-height: 1.45; }
         .soon-count { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; min-width: 72px; }
-        .soon-count-num { color: var(--accent); font-size: 2.4rem; font-weight: 800; line-height: 1; }
+        .soon-count-num { color: var(--accent); font-size: 2.4rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
         .soon-count-unit { color: var(--muted); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
         @media (prefers-reduced-motion: no-preference) {
             .soon-banner { animation: soonPulse 3s ease-in-out infinite; }
@@ -1134,7 +1134,7 @@
                         <strong class="soon-title">Silvester-Livestream 2026/27</strong>
                         <span class="soon-sub" id="silvesterSub">Das Jahr ist fast vorbei – der Countdown-Stream kommt in den letzten 24 Stunden des Jahres.</span>
                     </div>
-                    <div class="soon-count" aria-live="polite">
+                    <div class="soon-count">
                         <span class="soon-count-num" id="silvesterDays">–</span>
                         <span class="soon-count-unit" id="silvesterUnit">Tage</span>
                     </div>
@@ -1390,24 +1390,46 @@
             (function silvesterBanner() {
                 const banner = document.getElementById('silvesterBanner');
                 if (!banner) return;
-                const now = new Date();
-                const year = 2026;
-                const start = new Date(year, 11, 31, 0, 0, 0);
-                const end = new Date(year + 1, 0, 1, 0, 0, 0);
-                if (now >= end) return;
+                // Fixe Zeitpunkte in Berliner Zeit (MEZ, UTC+1): Start 31.12.2026 0:00 Uhr, Ende 01.01.2027 0:00 Uhr
+                const start = Date.UTC(2026, 11, 30, 23, 0, 0);
+                const end = Date.UTC(2026, 11, 31, 23, 0, 0);
                 const num = document.getElementById('silvesterDays');
                 const unit = document.getElementById('silvesterUnit');
                 const sub = document.getElementById('silvesterSub');
-                if (now >= start) {
-                    num.textContent = 'Heute';
-                    unit.textContent = 'ist es so weit';
-                    sub.textContent = 'Der Silvester-Countdown-Stream läuft in den letzten 24 Stunden des Jahres.';
-                } else {
-                    const days = Math.ceil((start - now) / 86400000);
-                    num.textContent = days;
-                    unit.textContent = days === 1 ? 'Tag bis Silvester' : 'Tage bis Silvester';
+                const pad = (n) => String(n).padStart(2, '0');
+                let timer = null;
+
+                function render() {
+                    const now = Date.now();
+                    if (now >= end) {
+                        banner.hidden = true;
+                        if (timer) window.clearInterval(timer);
+                        return;
+                    }
+                    const left = start - now;
+                    if (left <= 0) {
+                        num.textContent = 'Heute';
+                        unit.textContent = 'ist es so weit';
+                        sub.textContent = 'Der Silvester-Countdown-Stream läuft in den letzten 24 Stunden des Jahres.';
+                    } else if (left > 86400000) {
+                        const days = Math.ceil(left / 86400000);
+                        num.textContent = days;
+                        unit.textContent = 'Tage bis Silvester';
+                    } else if (left > 3600000) {
+                        const hours = Math.ceil(left / 3600000);
+                        num.textContent = hours;
+                        unit.textContent = hours === 1 ? 'Stunde bis Silvester' : 'Stunden bis Silvester';
+                    } else {
+                        const total = Math.ceil(left / 1000);
+                        num.textContent = pad(Math.floor(total / 60)) + ':' + pad(total % 60);
+                        unit.textContent = 'Min : Sek bis Silvester';
+                        sub.textContent = 'Gleich geht\u2019s los – der Countdown-Stream startet in Kürze.';
+                    }
+                    banner.hidden = false;
                 }
-                banner.hidden = false;
+
+                render();
+                timer = window.setInterval(render, 1000);
             })();
 
             document.querySelectorAll('.hamburger-btn, .close-btn').forEach((label) => {
