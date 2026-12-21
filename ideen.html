@@ -1014,6 +1014,32 @@
         .content-box--future.active .arrow { background: #b9a4ff; color: #14161a; }
         .plan-note { margin-top: 28px; }
 
+        /* ===== Jahreswechsel: ab 01.01.2027 (Berliner Zeit) ===== */
+        body.year-2027 .year-2026-only,
+        body.year-2027 .year-outlook,
+        body.year-2027 .soon-banner,
+        body.year-2027 .priority-2027,
+        body.year-2027 .year-suffix { display: none !important; }
+        .yr-metal,
+        body.year-2027 .yr {
+            background: linear-gradient(110deg, #f6f8fb 0%, #b9c4d2 22%, #ffffff 40%, #8f9bab 58%, #e3e9f0 78%, #aab5c3 100%);
+            background-size: 220% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
+            filter: drop-shadow(0 0 8px rgba(214, 224, 238, .28));
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            body.year-2027 .yr { animation: metalShine 6s ease-in-out infinite alternate; }
+            @keyframes metalShine { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+        }
+        body.year-2027 .year-divider .yr { font-size: 1.1rem; letter-spacing: .26em; }
+        body.year-2027 .year-divider::after {
+            background: linear-gradient(90deg, rgba(200, 212, 228, .6), transparent);
+        }
+
         /* ===== Lade-Platzhalter wie bei YouTube ===== */
         .skeleton {
             position: relative;
@@ -1080,14 +1106,14 @@
 
     <main>
         <div class="hero">
-            <h1 class="hero-title" data-i18n="hero-title">Content-Plan 2026</h1>
+            <h1 class="hero-title" data-i18n="hero-title">Content-Plan <span class="yr">2026</span></h1>
             <p class="hero-subtitle" data-i18n="hero-subtitle">Roadmap &amp; Projekte</p>
         </div>
 
         <div class="stats-bar">
             <div class="stat-item">
                 <div class="stat-number" id="totalProjects">0</div>
-                <div class="stat-label" data-i18n="stat-projects">Projekte 2026</div>
+                <div class="stat-label" data-i18n="stat-projects">Projekte <span class="yr">2026</span></div>
             </div>
             <div class="stat-item">
                 <div class="stat-number" id="completedProjects">0</div>
@@ -1114,10 +1140,10 @@
                     </div>
                 </aside>
 
-                <div class="year-divider"><span>2026</span></div>
+                <div class="year-divider" id="yearDivider"><span class="yr">2026</span></div>
 
                 <!-- Große Live-Events -->
-                <div class="content-box">
+                <div class="content-box year-2026-only">
                     <div class="box-trigger" role="button" tabindex="0" aria-expanded="false" aria-controls="box-3">
                         <h2><span class="icon" aria-hidden="true">🔥</span> <span data-i18n="box3-title">Große Live-Events</span></h2>
                         <span class="arrow" aria-hidden="true">▼</span>
@@ -1137,7 +1163,7 @@
                 </div>
 
                 <!-- Cold Season 2026 -->
-                <div class="content-box">
+                <div class="content-box year-2026-only">
                     <div class="box-trigger" role="button" tabindex="0" aria-expanded="false" aria-controls="box-5">
                         <h2><span class="icon" aria-hidden="true">🍪</span> <span>Cold Season 2026 🍪🎄</span></h2>
                         <span class="arrow" aria-hidden="true">▼</span>
@@ -1158,7 +1184,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="year-divider year-divider--future"><span>Ausblick 2027</span></div>
+                <div class="year-divider year-divider--future year-outlook"><span>Ausblick 2027</span></div>
 
                 <!-- Pläne 2027 -->
                 <div class="content-box content-box--future">
@@ -1178,7 +1204,7 @@
                                 <li>The Callisto Protocol</li>
                             </ul>
                             <div class="progress-container">
-                                <div class="progress-label"><span data-i18n="prog-2027">Geplant für 2027</span><span><span class="progress-count">0/7</span> <span data-i18n="prog-projects">Projekte</span></span></div>
+                                <div class="progress-label"><span class="prog-future-label" data-i18n="prog-2027">Geplant für 2027</span><span><span class="progress-count">0/7</span> <span data-i18n="prog-projects">Projekte</span></span></div>
                                 <div class="progress-bar"><div class="progress-fill" style="width:0%; background:linear-gradient(90deg,#666,#999);"></div></div>
                             </div>
                         </div>
@@ -1188,7 +1214,7 @@
                 <!-- Mit Diana (2027) -->
                 <div class="content-box content-box--future">
                     <div class="box-trigger" role="button" tabindex="0" aria-expanded="false" aria-controls="box-4">
-                        <h2><span class="icon" aria-hidden="true">🤝</span> <span data-i18n="box4-title">Mit Diana</span> <span style="font-size:1.2rem; color:var(--muted); margin-left:10px;">[2027]</span></h2>
+                        <h2><span class="icon" aria-hidden="true">🤝</span> <span data-i18n="box4-title">Mit Diana</span> <span class="year-suffix" style="font-size:1.2rem; color:var(--muted); margin-left:10px;">[2027]</span></h2>
                         <span class="arrow" aria-hidden="true">▼</span>
                     </div>
                     <div class="box-content" id="box-4">
@@ -1207,7 +1233,7 @@
                                 <li>Treffen im Sommer? <span class="priority-badge priority-2027">2027</span></li>
                             </ul>
                             <div class="progress-container">
-                                <div class="progress-label"><span data-i18n="prog-2027">Geplant für 2027</span><span><span class="progress-count">0/11</span> <span data-i18n="prog-projects">Projekte</span></span></div>
+                                <div class="progress-label"><span class="prog-future-label" data-i18n="prog-2027">Geplant für 2027</span><span><span class="progress-count">0/11</span> <span data-i18n="prog-projects">Projekte</span></span></div>
                                 <div class="progress-bar"><div class="progress-fill" style="width:0%; background:linear-gradient(90deg,#666,#999);"></div></div>
                             </div>
                         </div>
@@ -1240,7 +1266,7 @@
         </div>
     </main>
 
-    <div class="footer-tag">#SCHROTTKISTE2026 🤘</div>
+    <div class="footer-tag">#SCHROTTKISTE<span class="yr-plain">2026</span> 🤘</div>
 
     <a class="swipe-hint" id="swipeHint" href="soundboard.html">
         <svg class="icon" aria-hidden="true"><use href="#icon-arrow-right"></use></svg>
@@ -1283,24 +1309,31 @@
                 return { total: items.length, done: done.length };
             }
 
-            document.querySelectorAll('.content-box').forEach((box) => {
-                const list = box.querySelector('.project-list');
-                const label = box.querySelector('.progress-count');
-                const fill = box.querySelector('.progress-fill');
-                if (!list || !label || !fill) return;
-                const { total, done } = countList(list);
-                label.textContent = done + '/' + total;
-                fill.style.width = (total ? Math.round((done / total) * 100) : 0) + '%';
-            });
+            function updateBoxProgress() {
+                document.querySelectorAll('.content-box').forEach((box) => {
+                    const list = box.querySelector('.project-list');
+                    const label = box.querySelector('.progress-count');
+                    const fill = box.querySelector('.progress-fill');
+                    if (!list || !label || !fill) return;
+                    const { total, done } = countList(list);
+                    label.textContent = done + '/' + total;
+                    fill.style.width = (total ? Math.round((done / total) * 100) : 0) + '%';
+                });
+            }
+            updateBoxProgress();
 
+            const animTokens = {};
             function animateValue(id, end, duration) {
                 const el = document.getElementById(id);
+                const token = (animTokens[id] || 0) + 1;
+                animTokens[id] = token;
                 if (reduceMotion || end === 0) {
                     el.textContent = end;
                     return;
                 }
                 const startTime = performance.now();
                 function step(now) {
+                    if (animTokens[id] !== token) return;
                     const progress = Math.min((now - startTime) / duration, 1);
                     el.textContent = Math.round(end * progress);
                     if (progress < 1) requestAnimationFrame(step);
@@ -1311,7 +1344,10 @@
             function updateStats() {
                 let total = 0;
                 let completed = 0;
-                document.querySelectorAll('.project-list:not(.project-list-2027)').forEach((list) => {
+                const lists = document.body.classList.contains('year-2027')
+                    ? document.querySelectorAll('.project-list:not(.year-2026-only .project-list)')
+                    : document.querySelectorAll('.project-list:not(.project-list-2027)');
+                lists.forEach((list) => {
                     const counts = countList(list);
                     total += counts.total;
                     completed += counts.done;
@@ -1322,6 +1358,34 @@
                 document.getElementById('progressPercent').textContent = progress + '%';
             }
             updateStats();
+
+            // Jahreswechsel: Ab 01.01.2027 0:00 Uhr (Berliner Zeit) rückt die 2027er Liste an die Stelle der 2026er.
+            function berlinYear() {
+                const preview = new URLSearchParams(location.search).get('jahr');
+                if (preview === '2027') return 2027;
+                return Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Berlin', year: 'numeric' }).format(new Date()));
+            }
+            function applyYear2027() {
+                if (document.body.classList.contains('year-2027')) return;
+                document.body.classList.add('year-2027');
+                document.querySelectorAll('.yr').forEach((el) => { el.textContent = '2027'; });
+                document.querySelectorAll('.yr-plain').forEach((el) => { el.textContent = '2027'; });
+                document.title = document.title.replace('2026', '2027');
+                document.querySelectorAll('.content-box--future').forEach((box) => {
+                    box.classList.remove('content-box--future');
+                    const fill = box.querySelector('.progress-fill');
+                    if (fill) fill.style.background = '';
+                    const label = box.querySelector('.prog-future-label');
+                    if (label) label.textContent = 'Fortschritt';
+                });
+                document.querySelectorAll('.priority-minecraft').forEach((el) => {
+                    el.textContent = el.textContent.replace('2027', '').trim();
+                });
+                updateBoxProgress();
+                updateStats();
+            }
+            if (berlinYear() >= 2027) applyYear2027();
+            else window.setInterval(() => { if (berlinYear() >= 2027) applyYear2027(); }, 15000);
 
             (function silvesterBanner() {
                 const banner = document.getElementById('silvesterBanner');
