@@ -907,6 +907,49 @@
         }
         .plan-note-icon { font-size: 1.4rem; flex-shrink: 0; }
 
+        .soon-banner {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            margin: 0 0 28px;
+            padding: 18px 22px;
+            background: linear-gradient(135deg, rgba(255, 181, 69, .18), rgba(255, 210, 122, .06));
+            border: 2px solid var(--accent);
+            border-radius: 18px;
+            box-shadow: 0 0 24px rgba(255, 181, 69, .22);
+        }
+        .soon-banner[hidden] { display: none; }
+        .soon-fireworks { font-size: 2.4rem; line-height: 1; flex-shrink: 0; }
+        .soon-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+        .soon-label {
+            align-self: flex-start;
+            padding: 2px 10px;
+            color: #1b1b1f;
+            font-size: .72rem;
+            font-weight: 800;
+            letter-spacing: .18em;
+            text-transform: uppercase;
+            background: var(--accent);
+            border-radius: 999px;
+        }
+        .soon-title { color: var(--accent-alt, #ffd27a); font-size: 1.25rem; line-height: 1.25; }
+        .soon-sub { color: var(--muted); font-size: .92rem; line-height: 1.45; }
+        .soon-count { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; min-width: 72px; }
+        .soon-count-num { color: var(--accent); font-size: 2.4rem; font-weight: 800; line-height: 1; }
+        .soon-count-unit { color: var(--muted); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; }
+        @media (prefers-reduced-motion: no-preference) {
+            .soon-banner { animation: soonPulse 3s ease-in-out infinite; }
+            @keyframes soonPulse {
+                0%, 100% { box-shadow: 0 0 18px rgba(255, 181, 69, .18); }
+                50% { box-shadow: 0 0 34px rgba(255, 181, 69, .38); }
+            }
+        }
+        @media (max-width: 560px) {
+            .soon-banner { flex-wrap: wrap; gap: 12px; padding: 16px; }
+            .soon-count { flex-direction: row; gap: 8px; align-items: baseline; width: 100%; justify-content: flex-start; }
+            .soon-count-num { font-size: 2rem; }
+        }
+
         .priority-active {
             background: rgba(0, 255, 102, .14);
             color: #4dff94;
@@ -1058,6 +1101,19 @@
 
         <div class="main-layout">
             <div class="plan-content">
+                <aside class="soon-banner" id="silvesterBanner" aria-label="Hinweis: Silvester-Livestream" hidden>
+                    <span class="soon-fireworks" aria-hidden="true">🎆</span>
+                    <div class="soon-text">
+                        <span class="soon-label">Bald</span>
+                        <strong class="soon-title">Silvester-Livestream 2026/27</strong>
+                        <span class="soon-sub" id="silvesterSub">Das Jahr ist fast vorbei – der Countdown-Stream kommt in den letzten 24 Stunden des Jahres.</span>
+                    </div>
+                    <div class="soon-count" aria-live="polite">
+                        <span class="soon-count-num" id="silvesterDays">–</span>
+                        <span class="soon-count-unit" id="silvesterUnit">Tage</span>
+                    </div>
+                </aside>
+
                 <div class="year-divider"><span>2026</span></div>
 
                 <!-- Große Live-Events -->
@@ -1089,8 +1145,8 @@
                     <div class="box-content" id="box-5">
                         <div class="box-inner">
                             <ul class="project-list">
-                                <li>GTA 6 <span class="priority-badge priority-active">Aktiv</span></li>
-                                <li>Weihnachtsmarkt Tour <span class="priority-badge priority-winter">Dreh 19.12.</span></li>
+                                <li class="cancelled">GTA 6 <span class="priority-badge priority-cancelled">Hype vorbei – nicht mehr auf YouTube</span></li>
+                                <li class="done">Weihnachtsmarkt Tour <span class="priority-badge priority-winter">Online</span></li>
                                 <li class="done">The Last of Us Part 1</li>
                                 <li class="cancelled">The Last of Us Part 2 <span class="priority-badge priority-cancelled">Abgebrochen – privat weitergespielt</span></li>
                             </ul>
@@ -1266,6 +1322,29 @@
                 document.getElementById('progressPercent').textContent = progress + '%';
             }
             updateStats();
+
+            (function silvesterBanner() {
+                const banner = document.getElementById('silvesterBanner');
+                if (!banner) return;
+                const now = new Date();
+                const year = 2026;
+                const start = new Date(year, 11, 31, 0, 0, 0);
+                const end = new Date(year + 1, 0, 1, 0, 0, 0);
+                if (now >= end) return;
+                const num = document.getElementById('silvesterDays');
+                const unit = document.getElementById('silvesterUnit');
+                const sub = document.getElementById('silvesterSub');
+                if (now >= start) {
+                    num.textContent = 'Heute';
+                    unit.textContent = 'ist es so weit';
+                    sub.textContent = 'Der Silvester-Countdown-Stream läuft in den letzten 24 Stunden des Jahres.';
+                } else {
+                    const days = Math.ceil((start - now) / 86400000);
+                    num.textContent = days;
+                    unit.textContent = days === 1 ? 'Tag bis Silvester' : 'Tage bis Silvester';
+                }
+                banner.hidden = false;
+            })();
 
             document.querySelectorAll('.hamburger-btn, .close-btn').forEach((label) => {
                 label.addEventListener('keydown', (e) => {
