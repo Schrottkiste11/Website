@@ -1285,6 +1285,95 @@
             .playlist-item { --ice-size: 110px; }
             .mini-player { --ice-size: 80px; }
         }
+
+        /* ===== Lautstärkeregler im Radio-Player ===== */
+        .volume {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+            padding-left: 12px;
+            border-left: 1px solid var(--hairline, rgba(255, 255, 255, .1));
+        }
+        .volume[hidden] { display: none; }
+        .volume-btn {
+            display: grid;
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            place-items: center;
+            color: var(--accent);
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid transparent;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .volume-btn:hover { background: rgba(255, 181, 69, .14); border-color: rgba(255, 181, 69, .45); }
+        .volume-btn:focus-visible, .volume-slider:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        .volume-btn svg { width: 20px; height: 20px; overflow: visible; }
+        .volume-btn path { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        .volume-btn .vol-body { fill: currentColor; }
+        .volume-btn .vol-wave, .volume-btn .vol-mute { transition: opacity .25s ease, transform .25s ease; transform-origin: 12px 12px; }
+        .volume-btn .vol-mute { opacity: 0; transform: scale(.6); }
+        .volume-btn[data-level="mute"] .vol-wave { opacity: 0; transform: scale(.6); }
+        .volume-btn[data-level="mute"] .vol-mute { opacity: 1; transform: scale(1); }
+        .volume-btn[data-level="mute"] { color: var(--text-secondary, #9aa0aa); }
+        .volume-btn[data-level="low"] .vol-w2 { opacity: 0; transform: scale(.6); }
+
+        .volume-slider-wrap { display: flex; align-items: center; width: 92px; }
+        .volume-slider {
+            --vol: 80%;
+            width: 100%;
+            height: 22px;
+            margin: 0;
+            background: transparent;
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+            touch-action: pan-y;
+        }
+        .volume-slider::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #ff9f1c 0, var(--accent) var(--vol), rgba(255, 255, 255, .13) var(--vol));
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45), 0 0 12px rgba(255, 181, 69, .12);
+        }
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            margin-top: -5px;
+            border: 2px solid #14161a;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fff3d6 0, var(--accent) 55%, #ff9f1c 100%);
+            box-shadow: 0 0 0 3px rgba(255, 181, 69, .22), 0 2px 8px rgba(0, 0, 0, .5);
+            transition: transform .15s ease, box-shadow .15s ease;
+        }
+        .volume-slider:hover::-webkit-slider-thumb { transform: scale(1.12); }
+        .volume-slider:active::-webkit-slider-thumb { transform: scale(1.25); box-shadow: 0 0 0 6px rgba(255, 181, 69, .28), 0 2px 10px rgba(0, 0, 0, .5); }
+        .volume-slider::-moz-range-track { height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .13); box-shadow: inset 0 1px 2px rgba(0, 0, 0, .45); }
+        .volume-slider::-moz-range-progress { height: 6px; border-radius: 999px; background: linear-gradient(90deg, #ff9f1c, var(--accent)); }
+        .volume-slider::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            border: 2px solid #14161a;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fff3d6 0, var(--accent) 55%, #ff9f1c 100%);
+            box-shadow: 0 0 0 3px rgba(255, 181, 69, .22), 0 2px 8px rgba(0, 0, 0, .5);
+        }
+
+        /* Am Desktop klappt der Regler bei Hover oder Fokus auf, damit der Player schmal bleibt */
+        @media (hover: hover) and (min-width: 1025px) {
+            .volume-slider-wrap { width: 0; overflow: hidden; opacity: 0; transition: width .3s ease, opacity .25s ease; }
+            .volume:hover .volume-slider-wrap, .volume:focus-within .volume-slider-wrap { width: 92px; opacity: 1; overflow: visible; }
+        }
+        @media (max-width: 640px) {
+            .mini-player:has(.volume:not([hidden])) { flex-wrap: wrap; row-gap: 8px; }
+            .volume { flex: 1 0 100%; padding: 8px 0 0; border-left: 0; border-top: 1px solid var(--hairline, rgba(255, 255, 255, .1)); gap: 10px; }
+            .volume-slider-wrap { flex: 1; width: auto; }
+        }
     </style>
 </head>
 <body>
@@ -1330,6 +1419,19 @@
                 </div>
                 <div class="visualizer" id="visualizer" aria-hidden="true">
                     <span class="visualizer-bar"></span><span class="visualizer-bar"></span><span class="visualizer-bar"></span><span class="visualizer-bar"></span><span class="visualizer-bar"></span>
+                </div>
+                <div class="volume" id="volume-control" hidden>
+                    <button class="volume-btn" id="volume-btn" type="button" aria-label="Stummschalten" data-level="high">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path class="vol-body" d="M4 9.5h3.2L11.5 6v12L7.2 14.5H4z"/>
+                            <path class="vol-wave vol-w1" d="M14.2 9.6a3.6 3.6 0 0 1 0 4.8"/>
+                            <path class="vol-wave vol-w2" d="M16.6 7.4a6.8 6.8 0 0 1 0 9.2"/>
+                            <path class="vol-mute" d="m15 9.5 5 5m0-5-5 5"/>
+                        </svg>
+                    </button>
+                    <div class="volume-slider-wrap">
+                        <input id="volume-slider" class="volume-slider" type="range" min="0" max="100" step="1" value="80" aria-label="Lautstärke">
+                    </div>
                 </div>
             </div>
 
@@ -1477,6 +1579,63 @@
             }
 
             playPauseBtn.addEventListener('click', togglePlay);
+
+            // Lautstärkeregler (auf iPhone/iPad lässt sich audio.volume nicht setzen, dort bleibt er ausgeblendet)
+            const volumeControl = document.getElementById('volume-control');
+            const volumeBtn = document.getElementById('volume-btn');
+            const volumeSlider = document.getElementById('volume-slider');
+            const volumeKey = 'schrottkiste-radio-volume';
+            let lastVolume = 0.8;
+
+            function volumeSupported() {
+                const before = audio.volume;
+                audio.volume = 0.5;
+                const ok = Math.abs(audio.volume - 0.5) < 0.01;
+                audio.volume = before;
+                return ok;
+            }
+
+            function renderVolume() {
+                const muted = audio.muted || audio.volume === 0;
+                const pct = muted ? 0 : Math.round(audio.volume * 100);
+                const level = muted ? 'mute' : pct < 45 ? 'low' : 'high';
+                volumeSlider.value = pct;
+                volumeSlider.style.setProperty('--vol', pct + '%');
+                volumeSlider.setAttribute('aria-valuetext', pct + ' Prozent');
+                volumeBtn.dataset.level = level;
+                volumeBtn.setAttribute('aria-label', muted ? 'Ton einschalten' : 'Stummschalten');
+            }
+
+            if (volumeControl && volumeSupported()) {
+                try {
+                    const saved = parseFloat(localStorage.getItem(volumeKey));
+                    if (saved >= 0 && saved <= 1) audio.volume = saved;
+                    else audio.volume = 0.8;
+                } catch (e) { audio.volume = 0.8; }
+                if (audio.volume > 0) lastVolume = audio.volume;
+                volumeControl.hidden = false;
+                renderVolume();
+
+                volumeSlider.addEventListener('input', () => {
+                    const v = Number(volumeSlider.value) / 100;
+                    audio.muted = false;
+                    audio.volume = v;
+                    if (v > 0) lastVolume = v;
+                    try { localStorage.setItem(volumeKey, String(v)); } catch (e) { /* egal */ }
+                    renderVolume();
+                });
+
+                volumeBtn.addEventListener('click', () => {
+                    if (audio.muted || audio.volume === 0) {
+                        audio.muted = false;
+                        audio.volume = lastVolume || 0.8;
+                    } else {
+                        lastVolume = audio.volume;
+                        audio.muted = true;
+                    }
+                    renderVolume();
+                });
+            }
             audio.addEventListener('play', syncPlayerUi);
             audio.addEventListener('pause', syncPlayerUi);
             audio.addEventListener('ended', syncPlayerUi);
